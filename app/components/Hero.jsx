@@ -1,36 +1,7 @@
-'use client';
-import { useEffect, useRef } from 'react';
 import Image from 'next/image';
-import { profile } from '../data/portfolio';
+import { certifications, experience, profile } from '../data/portfolio';
 
 export default function Hero() {
-  const statsRef = useRef(null);
-
-  useEffect(() => {
-    const animateCounters = () => {
-      const counters = statsRef.current?.querySelectorAll('.stat-number');
-      counters?.forEach(counter => {
-        const target = parseFloat(counter.dataset.count);
-        const isFloat = target % 1 !== 0;
-        const duration = 1500;
-        const startTime = performance.now();
-
-        const update = (currentTime) => {
-          const elapsed = currentTime - startTime;
-          const progress = Math.min(elapsed / duration, 1);
-          const eased = 1 - Math.pow(1 - progress, 3);
-          const current = target * eased;
-          counter.textContent = isFloat ? current.toFixed(1) : Math.round(current);
-          if (progress < 1) requestAnimationFrame(update);
-        };
-        requestAnimationFrame(update);
-      });
-    };
-
-    const timer = setTimeout(animateCounters, 1200);
-    return () => clearTimeout(timer);
-  }, []);
-
   return (
     <section className="hero" id="hero">
       <div className="hero-inner">
@@ -52,19 +23,19 @@ export default function Hero() {
               Resume
             </a>
           </div>
-          <div className="hero-stats" ref={statsRef}>
+          <div className="hero-stats">
             <div className="stat">
-              <span className="stat-number" data-count="8.1">0</span>
+              <span className="stat-number">{profile.details.cgpa.split(' / ')[0]}</span>
               <span className="stat-label">CGPA</span>
             </div>
             <div className="stat-divider" />
             <div className="stat">
-              <span className="stat-number" data-count="2">0</span>
+              <span className="stat-number">{experience.length}</span>
               <span className="stat-label">Internships</span>
             </div>
             <div className="stat-divider" />
             <div className="stat">
-              <span className="stat-number" data-count="4">0</span>
+              <span className="stat-number">{certifications.length}</span>
               <span className="stat-label">Certifications</span>
             </div>
           </div>
@@ -73,7 +44,7 @@ export default function Hero() {
           <div className="hero-photo-wrapper">
             <Image
               src="/profile.jpg"
-              alt={profile.name}
+              alt=""
               width={420}
               height={480}
               priority

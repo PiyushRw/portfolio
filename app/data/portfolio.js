@@ -1,7 +1,7 @@
 export const profile = {
   name: "Piyush Rawat",
   title: "AI / ML Engineer",
-  tagline: "Crafting intelligent systems with Machine Learning, Deep Learning & NLP.",
+  tagline: "I build document search, semantic file tools, and applied machine learning systems.",
   bio: [
     "I'm a Computer Science student specializing in Artificial Intelligence & Machine Learning at Lovely Professional University, Jalandhar. My passion lies at the intersection of data, algorithms, and real-world impact.",
     "From building real-time DDoS detection systems to creating NLP-powered file organizers, I thrive on turning complex problems into elegant, automated solutions. I work across the full ML pipeline — from data preprocessing and feature engineering to model deployment with FastAPI and Docker.",
@@ -57,29 +57,29 @@ export const projects = [
   {
     id: 1,
     title: "Agentic RAG System",
-    subtitle: "Autonomous Query Rewriting & Retrieval",
+    subtitle: "Document search and question answering",
     period: "Jan 2026 – Feb 2026",
-    description: "Developed an agentic RAG system with autonomous query rewriting, retrieval, and reflection using the Google Gemini API. Implemented semantic document retrieval using MiniLM embeddings and FAISS for efficient vector search. Built support for multi-format document ingestion with conversation memory and SQLite-based persistence.",
-    highlight: "Multi-format RAG",
-    tags: ["Python", "Google Gemini API", "FAISS", "Sentence-Transformers (MiniLM)", "CustomTkinter", "SQLite"]
+    description: "Answers questions over uploaded documents. The retrieval pipeline rewrites queries, combines FAISS and BM25 rankings, and reranks passages before checking whether the evidence supports an answer.",
+    repo: "https://github.com/PiyushRw/agentic-rag",
+    tags: ["Python", "FAISS", "BM25", "SQLite", "Reflex"]
   },
   {
     id: 2,
-    title: "AI File Organizer",
-    subtitle: "Multimodal Semantic File Classification",
+    title: "Smart File Manager",
+    subtitle: "Semantic file organization",
     period: "Aug 2025 – Sep 2025",
-    description: "Developed a multimodal AI system using Whisper, EasyOCR, and Sentence-Transformers for semantic file organization. Built a semantic search engine with 95% accuracy using MiniLM embeddings and spaCy for context-aware sorting. Automated categorization for diverse file types through real-time content indexing and NLP-driven topic modeling.",
-    highlight: "95% accuracy",
-    tags: ["Python", "Sentence-Transformers (MiniLM)", "CustomTkinter", "NumPy", "NLP", "Whisper", "EasyOCR"]
+    description: "Sorts files by extension or a text query. It checks filenames first and extracts content when needed, using OCR for images and transcription for audio and video.",
+    repo: "https://github.com/PiyushRw/Smart_File_Manager",
+    tags: ["Python", "Sentence Transformers", "Whisper", "EasyOCR", "Tkinter"]
   },
   {
     id: 3,
-    title: "AI-Driven Network Monitor with DDoS Detection",
-    subtitle: "Real-time Traffic Analysis & Mitigation",
+    title: "AI-Driven Network Monitor",
+    subtitle: "Traffic anomaly detection",
     period: "Feb 2025 – Sep 2025",
-    description: "Architected a real-time monitoring suite using psutil and pyqtgraph for high-frequency traffic visualization and analysis. Deployed an ensemble ML model (Isolation Forest, SVM, LOF) to identify and flag DDoS attack signatures in real-time. Built a cross-platform mitigation engine to automatically block malicious IPs through OS-level Firewall APIs.",
-    highlight: "Real-time DDoS Detection",
-    tags: ["Python", "Scikit-learn", "PyQt5", "psutil", "pyqtgraph", "Firewall APIs", "Isolation Forest", "SVM", "LOF"]
+    description: "Charts host traffic and flags sustained anomalies. An ensemble votes across consecutive windows, and the dashboard records alerts in SQLite for later review.",
+    repo: "https://github.com/PiyushRw/AI-driven-network-monitor",
+    tags: ["Python", "scikit-learn", "PyQt5", "psutil", "SQLite"]
   }
 ];
 

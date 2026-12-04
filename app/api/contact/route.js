@@ -1,66 +1,37 @@
 import { NextResponse } from 'next/server';
-
-const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
-const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID;
+import { validateContact } from '../../data/contact';
 
 export async function POST(request) {
+  const body = await request.json().catch(() => null);
+  const { fields, error } = validateContact(body);
+  if (error) return NextResponse.json({ error }, { status: 400 });
+
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+  if (!token || !chatId) {
+    return NextResponse.json({ error: 'The form is unavailable. Please contact me by email.' }, { status: 503 });
+  }
+
+  const { name, email, message } = fields;
+  const time = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+  const text = `📩 <b>New Portfolio Contact!</b>\n\n👤 <b>Name:</b> ${escapeHtml(name)}\n📧 <b>Email:</b> ${escapeHtml(email)}\n💬 <b>Message:</b>\n${escapeHtml(message)}\n\n🕐 <i>${time}</i>`;
+
   try {
-    const body = await request.json();
-    const { name, email, message } = body;
-
-    // Validation
-    if (!name || !name.trim()) {
-      return NextResponse.json({ error: 'Name is required.' }, { status: 400 });
-    }
-    if (!email || !email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return NextResponse.json({ error: 'Valid email is required.' }, { status: 400 });
-    }
-    if (!message || !message.trim()) {
-      return NextResponse.json({ error: 'Message is required.' }, { status: 400 });
-    }
-
-    // Format the Telegram message
-    const text = `📩 <b>New Portfolio Contact!</b>\n\n👤 <b>Name:</b> ${escapeHtml(name.trim())}\n📧 <b>Email:</b> ${escapeHtml(email.trim())}\n💬 <b>Message:</b>\n${escapeHtml(message.trim())}\n\n🕐 <i>${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</i>`;
-
-    // Send to Telegram
-    const telegramUrl = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
-    const telegramRes = await fetch(telegramUrl, {
+    const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: TELEGRAM_CHAT_ID,
-        text,
-        parse_mode: 'HTML'
-      })
+      body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML' }),
+      signal: AbortSignal.timeout(10_000),
     });
-
-    const telegramData = await telegramRes.json();
-
-    if (!telegramData.ok) {
-      console.error('Telegram API error:', telegramData);
-      return NextResponse.json(
-        { error: 'Failed to send message. Please try again.' },
-        { status: 500 }
-      );
+    if (response.ok && (await response.json()).ok === true) {
+      return NextResponse.json({ message: 'Thank you! Your message has been sent.', success: true });
     }
-
-    return NextResponse.json({
-      message: 'Thank you! Your message has been sent.',
-      success: true
-    });
-  } catch (error) {
-    console.error('Contact API error:', error);
-    return NextResponse.json(
-      { error: 'Internal server error. Please try again.' },
-      { status: 500 }
-    );
+  } catch {
+    // Provider responses and network errors may contain private data or credentials.
   }
+  return NextResponse.json({ error: 'Failed to send message. Please try again or contact me by email.' }, { status: 502 });
 }
 
-// Escape HTML special characters to prevent injection
 function escapeHtml(str) {
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+  return str.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }

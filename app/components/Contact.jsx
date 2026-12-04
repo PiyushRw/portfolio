@@ -1,21 +1,31 @@
 'use client';
 import { useState } from 'react';
 import { profile } from '../data/portfolio';
+import { contactLimits, validateContact } from '../data/contact';
 
 export default function Contact() {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
-  const [status, setStatus] = useState(null); // 'success' | 'error' | 'loading'
+  const [status, setStatus] = useState(null);
   const [statusMsg, setStatusMsg] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (status === 'loading') return;
+    const { fields, error, field } = validateContact(form);
+    if (error) {
+      setStatus('error');
+      setStatusMsg(error);
+      e.currentTarget.elements.namedItem(field)?.focus();
+      return;
+    }
     setStatus('loading');
+    setStatusMsg('Sending your message…');
 
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form)
+        body: JSON.stringify(fields)
       });
       const data = await res.json();
 
@@ -34,7 +44,7 @@ export default function Contact() {
   };
 
   return (
-    <section className="section" id="contact">
+    <section className="section" id="contact" tabIndex={-1}>
       <div className="container">
         <div className="section-header reveal">
           <span className="section-number">06</span>
@@ -46,12 +56,18 @@ export default function Contact() {
             Interested in collaborating or have an opportunity? Let&apos;s connect.
           </p>
           <div className="contact-grid reveal">
+            <noscript>
+              <style>{'.contact-form { display: none; }'}</style>
+              <p className="form-hint">The form requires JavaScript. Use the email link to get in touch.</p>
+            </noscript>
             {/* Form */}
-            <form className="contact-form" onSubmit={handleSubmit}>
+            <form className="contact-form" method="post" onSubmit={handleSubmit}>
               <div className="form-group">
                 <label className="form-label" htmlFor="name">Name</label>
                 <input
                   id="name"
+                  autoComplete="name"
+                  maxLength={contactLimits.name}
                   className="form-input"
                   type="text"
                   placeholder="Your name"
@@ -64,6 +80,8 @@ export default function Contact() {
                 <label className="form-label" htmlFor="email">Email</label>
                 <input
                   id="email"
+                  autoComplete="email"
+                  maxLength={contactLimits.email}
                   className="form-input"
                   type="email"
                   placeholder="you@example.com"
@@ -76,12 +94,15 @@ export default function Contact() {
                 <label className="form-label" htmlFor="message">Message</label>
                 <textarea
                   id="message"
+                  maxLength={contactLimits.message}
+                  aria-describedby="message-limit"
                   className="form-textarea"
                   placeholder="Your message..."
                   required
                   value={form.message}
                   onChange={e => setForm({ ...form, message: e.target.value })}
                 />
+                <p className="form-hint" id="message-limit">Up to {contactLimits.message.toLocaleString('en-IN')} characters.</p>
               </div>
               <button
                 type="submit"
@@ -90,8 +111,7 @@ export default function Contact() {
               >
                 {status === 'loading' ? 'Sending...' : 'Send Message'}
               </button>
-              {status === 'success' && <div className="form-success">{statusMsg}</div>}
-              {status === 'error' && <div className="form-error">{statusMsg}</div>}
+              <div role="status" className={status === 'success' || status === 'error' ? `form-${status}` : 'form-hint'}>{statusMsg}</div>
             </form>
 
             {/* Links */}
