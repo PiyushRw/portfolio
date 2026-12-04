@@ -2,7 +2,7 @@ import { profile } from '../data/portfolio';
 
 export default function About() {
   return (
-    <section className="section" id="about">
+    <section className="section" id="about" tabIndex={-1}>
       <div className="container">
         <div className="section-header reveal">
           <span className="section-number">01</span>

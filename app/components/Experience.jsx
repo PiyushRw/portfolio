@@ -2,7 +2,7 @@ import { experience } from '../data/portfolio';
 
 export default function Experience() {
   return (
-    <section className="section" id="experience">
+    <section className="section" id="experience" tabIndex={-1}>
       <div className="container">
         <div className="section-header reveal">
           <span className="section-number">02</span>

@@ -1,49 +1,58 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
+
+const links = ['About', 'Experience', 'Projects', 'Skills', 'Contact'];
 
 export default function Navbar() {
+  const [enhanced, setEnhanced] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const toggle = useRef(null);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', handleScroll);
+    handleScroll();
+    setEnhanced(true);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const links = ['about', 'experience', 'projects', 'skills', 'contact'];
-
-  const handleClick = (id) => {
-    setMenuOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-  };
-
   return (
-    <>
-      <nav className={`nav ${scrolled ? 'scrolled' : ''}`}>
-        <a href="#" className="nav-logo">PR<span className="accent">.</span></a>
-        <div className="nav-links">
-          {links.map(l => (
-            <button key={l} className="nav-link" onClick={() => handleClick(l)}>
-              {l}
-            </button>
-          ))}
-        </div>
-        <button
-          className={`nav-toggle ${menuOpen ? 'open' : ''}`}
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Toggle navigation"
-        >
-          <span /><span /><span />
-        </button>
-      </nav>
-      <div className={`mobile-menu ${menuOpen ? 'open' : ''}`}>
-        {links.map(l => (
-          <button key={l} className="mobile-link" onClick={() => handleClick(l)}>
-            {l}
-          </button>
-        ))}
+    <nav
+      className={`nav ${scrolled ? 'scrolled' : ''}`}
+      aria-label="Main navigation"
+      data-enhanced={enhanced || undefined}
+      onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false);
+      }}
+      onKeyDown={event => {
+        if (event.key !== 'Escape' || !menuOpen) return;
+        setMenuOpen(false);
+        toggle.current.focus();
+      }}
+    >
+      <a href="#hero" className="nav-logo" aria-label="Piyush Rawat, home">PR<span className="accent" aria-hidden="true">.</span></a>
+      <button
+        ref={toggle}
+        type="button"
+        className={`nav-toggle ${menuOpen ? 'open' : ''}`}
+        onClick={() => setMenuOpen(!menuOpen)}
+        aria-label="Toggle navigation"
+        aria-expanded={menuOpen}
+        aria-controls="primary-links"
+      >
+        <span /><span /><span />
+      </button>
+      <div id="primary-links" className={`nav-links ${menuOpen ? 'open' : ''}`}>
+        {links.map(label => {
+          const id = label.toLowerCase();
+          return <a key={id} className="nav-link" href={`#${id}`} onClick={event => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            document.getElementById(id)?.focus({ preventScroll: true });
+            setMenuOpen(false);
+          }}>{label}</a>;
+        })}
       </div>
-    </>
+    </nav>
   );
 }

@@ -3,21 +3,18 @@ import { useEffect } from 'react';
 
 export default function ScrollReveal() {
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-          }
-        });
-      },
-      { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }
-    );
+    if (!('IntersectionObserver' in window) || !window.IntersectionObserver ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    document.querySelectorAll('.reveal, .stagger').forEach(el => {
-      observer.observe(el);
+    const observer = new IntersectionObserver(entries => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        target.classList.add('reveal-enter');
+        observer.unobserve(target);
+      }
     });
 
+    document.querySelectorAll('.reveal, .stagger > *').forEach(el => observer.observe(el));
     return () => observer.disconnect();
   }, []);
 
