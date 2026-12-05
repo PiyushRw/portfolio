@@ -53,6 +53,8 @@ test('contact form exposes limits, announces errors, retains input, and clears o
   await page.getByRole('button', { name: 'Send Message' }).press('Enter');
   await expect(page.getByRole('status')).toContainText('Failed to send');
   await expect(message).toHaveValue('Mock delivery failure');
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue(valid.name);
+  await expect(page.getByLabel('Email', { exact: true })).toHaveValue(valid.email);
   await message.fill(valid.message);
   await page.getByRole('button', { name: 'Send Message' }).press('Enter');
   await expect(page.getByRole('status')).toContainText('Your message has been sent');
@@ -62,13 +64,13 @@ test('contact form exposes limits, announces errors, retains input, and clears o
 test('mobile disclosure supports keyboard navigation and moves focus to the selected section', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  const toggle = page.getByRole('button', { name: 'Toggle navigation' });
+  const toggle = page.getByRole('button', { name: 'Menu', exact: true });
   await toggle.focus();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await page.keyboard.press('Enter');
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'About', exact: true })).toBeFocused();
+  await expect(page.getByRole('link', { name: 'Projects', exact: true })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(toggle).toBeFocused();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
@@ -92,19 +94,21 @@ test('contact focuses an invalid field without submitting it', async ({ page }) 
   await page.getByRole('button', { name: 'Send Message' }).press('Enter');
   await expect(page.getByRole('status')).toContainText('Name is required');
   await expect(name).toBeFocused();
+  await expect(name).toHaveAttribute('aria-invalid', 'true');
+  await expect(name).toHaveAccessibleDescription('Name is required.');
   expect(requests).toHaveLength(0);
 });
 
 async function expectStaticContent(page) {
   await page.goto('/#projects');
-  await expect(page.locator('#projects .reveal').first()).toHaveCSS('opacity', '1');
-  await expect(page.locator('.stagger > *').first()).toHaveCSS('opacity', '1');
-  await expect(page.locator('.stat-number').first()).toHaveText('8.1');
+  await expect(page.getByRole('heading', { name: 'Work index' })).toBeVisible();
+  await expect(page.getByRole('article', { name: 'Agentic RAG System' }).getByText(/FAISS and BM25/)).toBeVisible();
+  await expect(page.getByText(/CGPA 8\.1 \/ 10/)).toBeVisible();
 }
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
-  test('sections and hero facts are visible by default', async ({ page }) => {
+  test('project notes and candidate facts are visible by default', async ({ page }) => {
     await expectStaticContent(page);
     await expect(page.getByRole('link', { name: 'Projects', exact: true })).toHaveAttribute('href', '#projects');
   });
@@ -130,8 +134,8 @@ test('reduced motion disables animation and smooth scrolling', async ({ page }) 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expectStaticContent(page);
   await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
-  await expect(page.locator('.hero-photo-wrapper')).toHaveCSS('animation-name', 'none');
-  await expect(page.locator('.cursor-glow')).toBeHidden();
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  await expect(page.locator('.cursor-glow')).toHaveCount(0);
 });
 
 test('project case studies link to the original repositories', async ({ page }) => {
@@ -145,15 +149,17 @@ test('project case studies link to the original repositories', async ({ page }) 
 });
 
 for (const width of [320, 390, 768, 1440]) {
-  test(`portfolio fits ${width}px and loads the portrait`, async ({ page }) => {
+  test(`portfolio fits ${width}px and loads its illustration`, async ({ page }) => {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect.poll(() => page.locator('.hero-photo-img').evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+    const illustration = page.locator('#about img');
+    await illustration.scrollIntoViewIfNeeded();
+    await expect.poll(() => illustration.evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    for (const locator of await page.locator('.hero-inner, .hero-stats, .contact-grid, .project-card').all()) {
+    for (const locator of await page.locator('.masthead, .work-index, .case-note, .contact-grid').all()) {
       expect(await locator.evaluate(element => element.scrollWidth)).toBeLessThanOrEqual(
         await locator.evaluate(element => element.clientWidth + 1),
       );
