@@ -1,25 +1,18 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 
-const links = ['About', 'Experience', 'Projects', 'Skills', 'Contact'];
+const links = ['Projects', 'Experience', 'About', 'Skills', 'Contact'];
 
 export default function Navbar() {
   const [enhanced, setEnhanced] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const toggle = useRef(null);
 
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
-    handleScroll();
-    setEnhanced(true);
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  useEffect(() => { setEnhanced(true); }, []);
 
   return (
     <nav
-      className={`nav ${scrolled ? 'scrolled' : ''}`}
+      className="shell site-nav"
       aria-label="Main navigation"
       data-enhanced={enhanced || undefined}
       onBlur={event => {
@@ -31,22 +24,21 @@ export default function Navbar() {
         toggle.current.focus();
       }}
     >
-      <a href="#hero" className="nav-logo" aria-label="Piyush Rawat, home">PR<span className="accent" aria-hidden="true">.</span></a>
+      <a href="#hero" className="wordmark">PR<span aria-hidden="true"> / </span> Field Notes</a>
       <button
         ref={toggle}
         type="button"
-        className={`nav-toggle ${menuOpen ? 'open' : ''}`}
-        onClick={() => setMenuOpen(!menuOpen)}
-        aria-label="Toggle navigation"
+        className="nav-toggle"
+        onClick={() => setMenuOpen(open => !open)}
         aria-expanded={menuOpen}
         aria-controls="primary-links"
       >
-        <span /><span /><span />
+        Menu <span aria-hidden="true">{menuOpen ? '−' : '+'}</span>
       </button>
-      <div id="primary-links" className={`nav-links ${menuOpen ? 'open' : ''}`}>
+      <div id="primary-links" className="nav-links" data-open={menuOpen || undefined}>
         {links.map(label => {
           const id = label.toLowerCase();
-          return <a key={id} className="nav-link" href={`#${id}`} onClick={event => {
+          return <a key={id} href={`#${id}`} onClick={event => {
             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             document.getElementById(id)?.focus({ preventScroll: true });
             setMenuOpen(false);

@@ -1,8 +1,8 @@
 import './globals.css';
 
 export const metadata = {
-  title: 'Piyush Rawat — AI/ML Engineer',
-  description: 'Portfolio of Piyush Rawat — AI/ML Engineer specializing in Machine Learning, Deep Learning, NLP, and Computer Vision.',
+  title: 'Engineering Field Notes — Piyush Rawat',
+  description: 'Engineering case studies by Piyush Rawat on document retrieval, semantic file organization, and network anomaly detection.'
 };
 
 export default function RootLayout({ children }) {
